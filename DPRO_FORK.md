@@ -14,6 +14,7 @@ its owners; this fork is not affiliated with or endorsed by the RustDesk project
 |---|---|
 | App name `dPRO Remote`; default ID/relay server `rd.dproiinotech.com`; upstream update checks off | `src/dpro_brand.rs` (new), hooks in `src/common.rs`, `src/lib.rs` |
 | Product name / company in Windows metadata and bundle | `Cargo.toml`, `flutter/windows/runner/Runner.rc` |
+| Android app / accessibility-service labels | `flutter/android/app/src/main/AndroidManifest.xml`, `res/values/strings.xml` |
 | Icons replaced with dPRO logo | `res/*.png`, `res/*.ico`, `flutter/assets/icon.png`, `flutter/windows/runner/resources/app_icon.ico`, Android `mipmap-*` |
 
 A signed `custom.txt` (upstream custom-client mechanism) is still applied after
@@ -28,6 +29,18 @@ DPRO_RS_KEY="<key>" cargo build --release        # or set it in the CI environme
 ```
 
 Without it the client uses `rd.dproiinotech.com` with no key pinned.
+
+## CI build
+
+`.github/workflows/dpro-build.yml` (Actions -> "dPRO Remote build" -> Run workflow) builds
+`dpro-remote-<version>-x86_64.exe` (Windows installer/portable) and
+`dpro-remote-<version>-<arch>.apk` (arm64, armv7). Pushing a tag `dpro-v*` also attaches them to
+a release. Optional secrets: `DPRO_RS_KEY`, and `ANDROID_SIGNING_KEY` / `ANDROID_ALIAS` /
+`ANDROID_KEY_STORE_PASSWORD` / `ANDROID_KEY_PASSWORD` for a release keystore (otherwise the APKs
+carry the debug signature). The Windows binaries are not code-signed, so SmartScreen warns on first run.
+
+The packaged file stays `rustdesk.exe`; on install the app renames itself to `dPRO Remote.exe`
+(`rename_exe_cmd` in `src/platform/windows.rs`).
 
 ## Updating from upstream
 
