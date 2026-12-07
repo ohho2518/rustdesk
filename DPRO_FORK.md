@@ -53,9 +53,50 @@ carry the debug signature). The Windows binaries are not code-signed, so SmartSc
 The packaged file stays `rustdesk.exe`; on install the app renames itself to `dPRO-Remote.exe`
 (`rename_exe_cmd` in `src/platform/windows.rs`).
 
-## Updating from upstream
+## Merging a new upstream release
 
-```bash
-git fetch upstream --tags
-git merge <new-tag>      # conflicts should be limited to the files listed above
-```
+Upstream is the `upstream` remote (`github.com/rustdesk/rustdesk`). Merge release tags only,
+never upstream `master`.
+
+1. **Read first.** `git fetch upstream --tags`, then read the release notes for the new tag,
+   security fixes above all. Note any renamed option keys (see step 5).
+2. **Merge on a trial branch**, never straight into `dpro`:
+
+   ```bash
+   git checkout -b merge-<tag> dpro
+   git merge <tag>
+   git submodule update --init libs/hbb_common   # take upstream's pinned commit as-is
+   ```
+
+3. **Resolve conflicts.** Keep our hooks thin and upstream's code around them. Likely spots:
+
+   | File | What we keep |
+   |---|---|
+   | `src/common.rs` | the two `crate::dpro_brand::apply()` calls in `load_custom_client` / `read_custom_client` |
+   | `src/lib.rs` | `mod dpro_brand;` |
+   | `src/ui_interface.rs` | `get_version` returns `crate::dpro_brand::display_version()` |
+   | `src/platform/windows.rs` | `display_version` in `install_me` and `update_me` (registry version) |
+   | `Cargo.toml`, `flutter/windows/runner/Runner.rc` | dPRO product name / company (take upstream's `version`) |
+   | `flutter/pubspec.yaml` | **our** `version:` line (dPRO version + build), upstream's dependencies |
+   | Android `AndroidManifest.xml`, `res/values/strings.xml`, `mipmap-*`, `mipmap-anydpi-v26/*.xml` | dPRO labels and icons (regenerate icons with `d_Remote/tools/make_icons.py` if upstream changed the set) |
+   | `.github/workflows/dpro-build.yml` | ours; compare with upstream `flutter-build.yml` for new toolchain versions |
+
+   Never edit `libs/hbb_common` (shared submodule). Put client-only changes in `libs/base` or `src/`.
+4. **Versions.** `Cargo.toml` `version` = the new upstream version (it is the peer-compatibility
+   number, see "Version numbers"). Raise the dPRO version (PATCH or MINOR, d_Remote PROTOCOL-007
+   §2.1) and the Android build number in `flutter/pubspec.yaml`, and `VERSION` in `dpro-build.yml`.
+5. **Pilot lockdown still holds.** Check every key in `dpro_brand.rs` still exists in
+   `libs/base/src/config/keys.rs` (upstream renames keys) and that privacy mode, block input,
+   remote config change and auto-record are still forced off and the tray icon still shows.
+   `validate_install_app_name` must stay enabled.
+6. **Test before merging into `dpro`.** Run the CI build, install over the previous dPRO build on
+   Windows and Android, remote control both ways, and connect the new build to a machine still on
+   the previous build.
+7. **Merge and record.** Merge the trial branch into `dpro`, update "Upstream base" at the top and
+   add a row to the version log below.
+
+## Version log
+
+| dPRO version | Upstream base | dPRO commit | Date |
+|---|---|---|---|
+| 0.1.0 (+73) | RustDesk 1.5.4 (`244a2dc`) | `009ea887` | 2026-12-07 |
