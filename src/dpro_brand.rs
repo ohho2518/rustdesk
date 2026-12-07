@@ -3,7 +3,10 @@
 use base::config::keys;
 use hbb_common::config;
 
-pub const APP_NAME: &str = "dPRO Remote";
+// Internal name: used for the install folder, Windows service, registry and
+// config paths. The installer rejects spaces (validate_install_app_name), so
+// this uses a hyphen; the user-facing ProductName stays "dPRO Remote".
+pub const APP_NAME: &str = "dPRO-Remote";
 pub const RENDEZVOUS_SERVER: &str = "rd.dproiinotech.com";
 
 // Public key of the self-hosted hbbs (id_ed25519.pub), injected at build time:

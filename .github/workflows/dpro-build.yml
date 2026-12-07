@@ -143,7 +143,7 @@ jobs:
           runner_res=$(find . -name "Runner.res")
           if [ -n "$runner_res" ]; then cp $runner_res ./libs/portable/Runner.res; fi
 
-      # The exe is renamed to "dPRO Remote.exe" by the app itself when it installs.
+      # The exe is renamed to "dPRO-Remote.exe" by the app itself when it installs.
       - name: Build installer exe
         shell: bash
         run: |
