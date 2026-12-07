@@ -13,7 +13,7 @@ its owners; this fork is not affiliated with or endorsed by the RustDesk project
 
 | Number | Where | Used for |
 |---|---|---|
-| dPRO version `0.1.0` | `flutter/pubspec.yaml` (`0.1.0+73`), `VERSION` in `dpro-build.yml` (CI job `version-check` fails if they differ) | About page, Windows "Apps" list (`DisplayVersion`), exe file version, Android `versionName`, installer file names |
+| dPRO version `0.1.0` | `flutter/pubspec.yaml` (`0.1.0+73`), `VERSION` in `dpro-build.yml`, `version` in `libs/portable/Cargo.toml` (installer exe) - CI job `version-check` fails if they differ | About page, Windows "Apps" list (`DisplayVersion`), exe file version, Android `versionName`, installer file names |
 | Compatibility version `1.5.4` | `Cargo.toml` (`crate::VERSION`) - **do not change** except when merging a new upstream | Sent to peers and the server in the handshake; RustDesk enables features by comparing it (keyboard modes, clipboard, file transfer resume, multi-session). Lowering it would switch those off between dPRO clients |
 
 Android `versionCode` (the `+73`) must never go down, or installed copies will not upgrade.
@@ -23,7 +23,7 @@ Android `versionCode` (the `+73`) must never go down, or installed copies will n
 | Change | Files |
 |---|---|
 | App name `dPRO-Remote` (internal: install folder, service, config path — installer forbids spaces; display name stays "dPRO Remote"); default ID/relay server `rd.dproiinotech.com`; upstream update checks off; **Pilot lockdown**: privacy mode, block input, remote config change, auto-record incoming forced off and tray icon always shown | `src/dpro_brand.rs` (new), hooks in `src/common.rs`, `src/lib.rs` |
-| Product name / company in Windows metadata and bundle | `Cargo.toml`, `flutter/windows/runner/Runner.rc` |
+| Product name / company in Windows metadata and bundle | `Cargo.toml`, `flutter/windows/runner/Runner.rc`, `libs/portable/Cargo.toml` (installer exe, added 2026-12-08) |
 | Android app / accessibility-service labels | `flutter/android/app/src/main/AndroidManifest.xml`, `res/values/strings.xml` |
 | dPRO version shown to people (see "Version numbers") | `src/dpro_brand.rs` (`display_version`), `get_version` in `src/ui_interface.rs`, registry version in `install_me` / `update_me` (`src/platform/windows.rs`), `flutter/pubspec.yaml` |
 | Icons from `0_CORE/UI/Icon/dPRO-Remote-Icon-Pack` (2026-12-07); Android adaptive icon at 60% so the wordmark fits the round mask, background `#0B2901`; white arrows glyph for the notification icon (`ic_stat_logo`, was the RustDesk logo) and the themed/monochrome layer; `flutter/assets/icon.svg` fallback embeds the PNG | `res/*.png`, `res/*.ico`, `flutter/assets/icon.png`, `flutter/assets/icon.svg`, `flutter/windows/runner/resources/app_icon.ico`, Android `mipmap-*`, `mipmap-anydpi-v26/*.xml`, `values/ic_launcher_background.xml` |

@@ -45,8 +45,10 @@ jobs:
       - name: VERSION must match flutter/pubspec.yaml
         run: |
           v=$(sed -n 's/^version: *\([^+]*\).*/\1/p' flutter/pubspec.yaml)
-          echo "pubspec=$v env=$VERSION"
+          p=$(sed -n 's/^version = "\(.*\)"/\1/p' libs/portable/Cargo.toml)
+          echo "pubspec=$v env=$VERSION installer=$p"
           test "$v" = "$VERSION"
+          test "$p" = "$VERSION"
 
   generate-bridge:
     uses: ./.github/workflows/bridge.yml
