@@ -45,8 +45,10 @@ Without it the client uses `rd.dproiinotech.com` with no key pinned.
 
 `.github/workflows/dpro-build.yml` (Actions -> "dPRO Remote build" -> Run workflow) builds
 `dpro-remote-<version>-x86_64.exe` (`<version>` = dPRO version, e.g. `0.1.0`) (Windows installer/portable) and
-`dpro-remote-<version>-<arch>.apk` (arm64, armv7). Pushing a tag `dpro-v*` also attaches them to
-a release. Optional secrets: `DPRO_RS_KEY`, and `ANDROID_SIGNING_KEY` / `ANDROID_ALIAS` /
+`dpro-remote-<version>-<arch>.apk` (arm64, armv7). Pushing a tag `dpro-v*` also puts them in a **draft**
+release (job `release`, after all builds pass). This repo is public and the Pilot policy forbids public
+distribution, so the draft is visible only to people with write access: **never publish it**. Hand the
+files to customers privately (technician install, or a link shared per person). Optional secrets: `DPRO_RS_KEY`, and `ANDROID_SIGNING_KEY` / `ANDROID_ALIAS` /
 `ANDROID_KEY_STORE_PASSWORD` / `ANDROID_KEY_PASSWORD` for a release keystore (otherwise the APKs
 carry the debug signature). The Windows binaries are not code-signed, so SmartScreen warns on first run.
 
