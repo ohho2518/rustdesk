@@ -9,6 +9,24 @@ use hbb_common::config;
 pub const APP_NAME: &str = "dPRO-Remote";
 pub const RENDEZVOUS_SERVER: &str = "rd.dproiinotech.com";
 
+// Two version numbers (d_Remote PROTOCOL-007):
+// - crate::VERSION (Cargo.toml) stays at the upstream base (1.5.4). Peers send it in the
+//   handshake and gate features on it (keyboard modes, clipboard, file transfer resume,
+//   multi-session...), so lowering it would switch those features off between dPRO clients.
+// - The dPRO version shown to people (About page, Windows "Apps" list) comes from
+//   flutter/pubspec.yaml, the single source that also sets the Android/Windows file version.
+const PUBSPEC: &str = include_str!("../flutter/pubspec.yaml");
+
+pub fn display_version() -> String {
+    PUBSPEC
+        .lines()
+        .find_map(|l| l.strip_prefix("version:"))
+        .and_then(|v| v.trim().split('+').next())
+        .filter(|v| !v.is_empty())
+        .unwrap_or(crate::VERSION)
+        .to_owned()
+}
+
 // Public key of the self-hosted hbbs (id_ed25519.pub), injected at build time:
 // DPRO_RS_KEY=<key> cargo build ...
 const RS_KEY: Option<&str> = option_env!("DPRO_RS_KEY");

@@ -816,7 +816,8 @@ pub fn get_new_version() -> String {
 
 #[inline]
 pub fn get_version() -> String {
-    crate::VERSION.to_owned()
+    // dPRO: show the dPRO version; crate::VERSION stays the peer-compatibility version.
+    crate::dpro_brand::display_version()
 }
 
 #[cfg(any(target_os = "android", target_os = "ios", feature = "flutter"))]

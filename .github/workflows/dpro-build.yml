@@ -28,12 +28,24 @@ env:
   FLUTTER_VERSION: "3.24.5"
   ANDROID_FLUTTER_VERSION: "3.24.5"
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
-  VERSION: "1.5.4"
+  # dPRO version (PROTOCOL-007) - must equal flutter/pubspec.yaml; checked by version-check.
+  # Cargo.toml stays at the upstream base 1.5.4 (peer compatibility, see src/dpro_brand.rs).
+  VERSION: "0.1.0"
   NDK_VERSION: "r28c"
   DPRO_RS_KEY: "${{ secrets.DPRO_RS_KEY }}"
   ANDROID_SIGNING_KEY: "${{ secrets.ANDROID_SIGNING_KEY }}"
 
 jobs:
+  version-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: VERSION must match flutter/pubspec.yaml
+        run: |
+          v=$(sed -n 's/^version: *\([^+]*\).*/\1/p' flutter/pubspec.yaml)
+          echo "pubspec=$v env=$VERSION"
+          test "$v" = "$VERSION"
+
   generate-bridge:
     uses: ./.github/workflows/bridge.yml
     with:
@@ -41,7 +53,7 @@ jobs:
 
   build-windows:
     name: windows x86_64
-    needs: [generate-bridge]
+    needs: [version-check, generate-bridge]
     runs-on: windows-2022
     steps:
       - name: Checkout source code
@@ -171,7 +183,7 @@ jobs:
 
   build-android:
     name: android ${{ matrix.job.arch }}
-    needs: [generate-bridge]
+    needs: [version-check, generate-bridge]
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
