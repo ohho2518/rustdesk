@@ -12,7 +12,7 @@ its owners; this fork is not affiliated with or endorsed by the RustDesk project
 
 | Change | Files |
 |---|---|
-| App name `dPRO Remote`; default ID/relay server `rd.dproiinotech.com`; upstream update checks off | `src/dpro_brand.rs` (new), hooks in `src/common.rs`, `src/lib.rs` |
+| App name `dPRO Remote`; default ID/relay server `rd.dproiinotech.com`; upstream update checks off; **Pilot lockdown**: privacy mode, block input, remote config change, auto-record incoming forced off and tray icon always shown | `src/dpro_brand.rs` (new), hooks in `src/common.rs`, `src/lib.rs` |
 | Product name / company in Windows metadata and bundle | `Cargo.toml`, `flutter/windows/runner/Runner.rc` |
 | Android app / accessibility-service labels | `flutter/android/app/src/main/AndroidManifest.xml`, `res/values/strings.xml` |
 | Icons replaced with dPRO logo | `res/*.png`, `res/*.ico`, `flutter/assets/icon.png`, `flutter/windows/runner/resources/app_icon.ico`, Android `mipmap-*` |

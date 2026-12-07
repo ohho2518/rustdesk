@@ -32,8 +32,21 @@ pub fn apply() {
         .write()
         .unwrap()
         .insert(keys::OPTION_ENABLE_CHECK_UPDATE.to_owned(), "N".to_owned());
-    config::OVERWRITE_SETTINGS
+    let mut overwrite = config::OVERWRITE_SETTINGS.write().unwrap();
+    overwrite.insert(keys::OPTION_ALLOW_AUTO_UPDATE.to_owned(), "N".to_owned());
+    // Pilot policy (d_Remote PROJECT_PLAN 3.1 / CONSENT_LAYER_SPEC 8): the person at the
+    // controlled machine must always see the session and keep control of it.
+    for key in [
+        keys::OPTION_ENABLE_PRIVACY_MODE,
+        keys::OPTION_ENABLE_BLOCK_INPUT,
+        keys::OPTION_ALLOW_REMOTE_CONFIG_MODIFICATION,
+        keys::OPTION_ALLOW_AUTO_RECORD_INCOMING,
+    ] {
+        overwrite.insert(key.to_owned(), "N".to_owned());
+    }
+    drop(overwrite);
+    config::BUILTIN_SETTINGS
         .write()
         .unwrap()
-        .insert(keys::OPTION_ALLOW_AUTO_UPDATE.to_owned(), "N".to_owned());
+        .insert(keys::OPTION_HIDE_TRAY.to_owned(), "N".to_owned());
 }
