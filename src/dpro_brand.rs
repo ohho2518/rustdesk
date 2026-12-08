@@ -7,6 +7,9 @@ use hbb_common::config;
 // config paths. The installer rejects spaces (validate_install_app_name), so
 // this uses a hyphen; the user-facing ProductName stays "dPRO Remote".
 pub const APP_NAME: &str = "dPRO-Remote";
+// Name people read: ProductName, Android label, and every "RustDesk" in a UI text
+// (lang.rs translate() swaps it in). Never use it for paths, services or window lookup.
+pub const DISPLAY_NAME: &str = "dPRO Remote";
 pub const RENDEZVOUS_SERVER: &str = "rd.dproiinotech.com";
 
 // Two version numbers (d_Remote PROTOCOL-007):
