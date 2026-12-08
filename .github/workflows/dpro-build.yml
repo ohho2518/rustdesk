@@ -159,14 +159,18 @@ jobs:
           runner_res=$(find . -name "Runner.res")
           if [ -n "$runner_res" ]; then cp $runner_res ./libs/portable/Runner.res; fi
 
-      # The exe is renamed to "dPRO-Remote.exe" by the app itself when it installs.
+      # The packed exe is named "dPRO-Remote.exe" (= APP_NAME in src/dpro_brand.rs) before
+      # packing: the packer extracts to LOCALAPPDATA/<exe stem>, so the stock name would
+      # share LOCALAPPDATA/rustdesk with a real RustDesk on the same PC, and Task Manager
+      # would show "rustdesk.exe". The installer keeps this name (it renames to <APP_NAME>.exe).
       - name: Build installer exe
         shell: bash
         run: |
           sed -i '/dpiAware/d' res/manifest.xml
+          mv ./rustdesk/rustdesk.exe ./rustdesk/dPRO-Remote.exe
           pushd ./libs/portable
           pip3 install -r requirements.txt
-          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
+          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/dPRO-Remote.exe
           popd
           mkdir -p ./dist
           mv ./target/release/rustdesk-portable-packer.exe ./dist/dpro-remote-${{ env.VERSION }}-x86_64.exe

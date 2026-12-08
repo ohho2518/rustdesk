@@ -52,8 +52,11 @@ files to customers privately (technician install, or a link shared per person). 
 `ANDROID_KEY_STORE_PASSWORD` / `ANDROID_KEY_PASSWORD` for a release keystore (otherwise the APKs
 carry the debug signature). The Windows binaries are not code-signed, so SmartScreen warns on first run.
 
-The packaged file stays `rustdesk.exe`; on install the app renames itself to `dPRO-Remote.exe`
-(`rename_exe_cmd` in `src/platform/windows.rs`).
+CI renames the Flutter build's `rustdesk.exe` to `dPRO-Remote.exe` before packing (since build #7,
+2026-12-08). The packer extracts to `%LOCALAPPDATA%\<exe name>`, so the stock name would share
+`%LOCALAPPDATA%\rustdesk` with a real RustDesk on the same PC and show as `rustdesk.exe` in Task
+Manager. The installer keeps the name (`rename_exe_cmd` in `src/platform/windows.rs` renames to
+`<APP_NAME>.exe` anyway).
 
 ## Merging a new upstream release
 
