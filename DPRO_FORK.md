@@ -101,4 +101,4 @@ never upstream `master`.
 
 | dPRO version | Upstream base | dPRO commit | Date |
 |---|---|---|---|
-| 0.1.0 (+73) | RustDesk 1.5.4 (`244a2dc`) | `009ea887` | 2026-12-07 |
+| 0.1.0 (+73) | RustDesk 1.5.4 (`244a2dc`) | `98efb144` (build #6 - first build with dPRO installer metadata; version bump was `009ea887`) | 2026-12-08 |
