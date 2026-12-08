@@ -59,6 +59,19 @@ CI renames the Flutter build's `rustdesk.exe` to `dPRO-Remote.exe` before packin
 Manager. The installer keeps the name (`rename_exe_cmd` in `src/platform/windows.rs` renames to
 `<APP_NAME>.exe` anyway).
 
+### Android signing
+
+Since 2026-12-08 the APKs are signed with the dPRO release key (secrets `ANDROID_*` set on this
+repo). Certificate SHA-256:
+`08:84:26:A7:B3:A2:A9:D4:8B:F7:E0:26:AE:FE:1B:7B:C0:B6:47:46:2D:C5:B6:E8:A6:C2:55:60:51:22:39:CC`
+(subject `CN=dPRO Remote, O=dPRO ai Innotech`, RSA 4096, valid to 2056). The step "Keep only the
+release-signed APK" prints the certificate and fails the job if the APK still has the debug one.
+Check after download: `apksigner verify --print-certs <apk>` shows the same SHA-256.
+
+The keystore and its password are kept only offline with dPRO (never in git, never in chat). Never
+replace the key: Android installs an update only if it is signed by the same key, so a new key means
+every customer must uninstall and reinstall. If the secrets are lost, set them again from that copy.
+
 ## Merging a new upstream release
 
 Upstream is the `upstream` remote (`github.com/rustdesk/rustdesk`). Merge release tags only,
