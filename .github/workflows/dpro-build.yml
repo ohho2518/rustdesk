@@ -56,6 +56,77 @@ jobs:
     with:
       use-cache: true
 
+  # Unit tests of the dPRO policy code (src/dpro_brand.rs - BACKLOG P0-1: features the Pilot
+  # forbids are refused in code). Runs beside the builds; the draft release needs it.
+  # Recipe of ci.yml (upstream runs it on master and PRs only, with node12/16 actions).
+  unit-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: false
+
+      - name: Checkout source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (node24)
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install prerequisites
+        run: |
+          sudo apt-get -y update
+          sudo apt-get install -y clang cmake curl gcc git g++ libasound2-dev libunwind-dev \
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libgtk-3-dev libpulse-dev \
+            libva-dev libvdpau-dev libxcb-randr0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+            libxdo-dev libxfixes-dev nasm wget
+
+      - name: Setup vcpkg
+        uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
+        with:
+          vcpkgDirectory: /opt/artifacts/vcpkg
+          vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
+
+      - name: Restore vcpkg binary cache
+        id: vcpkg-cache
+        uses: ./.github/actions/vcpkg-cache-restore
+        with:
+          name: dpro-unit-tests-x86_64-unknown-linux-gnu
+
+      - name: Install vcpkg dependencies
+        env:
+          VCPKG_BINARY_SOURCES: ${{ steps.vcpkg-cache.outputs.binary-sources }}
+        shell: bash
+        run: $VCPKG_ROOT/vcpkg install --x-install-root="$VCPKG_ROOT/installed"
+
+      - name: Save vcpkg binary cache
+        uses: ./.github/actions/vcpkg-cache-save
+        with:
+          name: dpro-unit-tests-x86_64-unknown-linux-gnu
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+        with:
+          toolchain: stable
+
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32 # v2 (node24)
+        with:
+          shared-key: dpro-unit-tests
+
+      - name: dPRO policy unit tests (src/dpro_brand.rs)
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test --locked --lib dpro_brand 2>&1 | tee dpro-tests.log
+          # A filter that matches nothing passes with "0 passed": fail unless the tests ran.
+          grep -E "test result: ok\. [1-9][0-9]* passed" dpro-tests.log
+
   build-windows:
     name: windows x86_64
     needs: [version-check, generate-bridge]
@@ -355,7 +426,7 @@ jobs:
   # a draft cannot be looked up by its tag, so each would create its own).
   release:
     name: draft release
-    needs: [build-windows, build-android]
+    needs: [build-windows, build-android, unit-tests]
     if: startsWith(github.ref, 'refs/tags/dpro-v')
     runs-on: ubuntu-24.04
     steps:
