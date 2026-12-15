@@ -42,7 +42,7 @@ jobs:
   version-check:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (node24)
       - name: VERSION must match flutter/pubspec.yaml
         run: |
           v=$(sed -n 's/^version: *\([^+]*\).*/\1/p' flutter/pubspec.yaml)
@@ -62,7 +62,7 @@ jobs:
     runs-on: windows-2022
     steps:
       - name: Checkout source code
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (node24)
         with:
           persist-credentials: false
           submodules: recursive
@@ -216,7 +216,7 @@ jobs:
                llvm-dev nasm ninja-build openjdk-17-jdk-headless pkg-config tree wget
 
       - name: Checkout source code
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (node24)
         with:
           persist-credentials: false
           submodules: recursive
@@ -313,7 +313,7 @@ jobs:
         shell: bash
         run: echo "ANDROID_SIGN_TOOL_VERSION=$(ls /usr/local/lib/android/sdk/build-tools/ | tail -n 1)" >> $GITHUB_ENV
 
-      - uses: r0adkll/sign-android-release@349ebdef58775b1e0d8099458af0816dc79b6407 # v1
+      - uses: r0adkll/sign-android-release@d5f8436b702872ad5cdb1e6e4d5c8b983d25a997 # main 2026-05-20 (node24; release v1 is still node12)
         name: Sign APK with release key
         if: env.ANDROID_SIGNING_KEY != ''
         id: sign-apk
