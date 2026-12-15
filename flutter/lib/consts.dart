@@ -133,6 +133,9 @@ const String kOptionEnablePermChangeInAcceptWindow =
     "enable-perm-change-in-accept-window";
 const String kOptionHideElevateButtonInAcceptWindow =
     "hide-elevate-button-in-accept-window";
+// dPRO pilot policy (src/dpro_brand.rs): a remote session may never change the settings
+// of the controlled machine, whatever access-mode or a server's control permissions say.
+const bool kDproLockRemoteConfigModification = true;
 const String kOptionAllowRemoteConfigModification =
     "allow-remote-config-modification";
 const String kOptionVerificationMethod = "verification-method";

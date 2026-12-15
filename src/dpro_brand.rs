@@ -30,6 +30,29 @@ pub fn display_version() -> String {
         .to_owned()
 }
 
+// Pilot policy (d_Remote PROJECT_PLAN 3.1 / CONSENT_LAYER_SPEC 8, BACKLOG P0-1): the person at
+// the controlled machine must always see the session and keep control of it.
+//
+// apply() below also locks the matching options to "N", but an option alone is not enough:
+// access-mode "full" turns every permission on, a server can send control permissions that
+// take precedence, and a custom.txt signed with RustDesk's key may overwrite OVERWRITE_SETTINGS
+// and BUILTIN_SETTINGS. So each feature is also refused in code where it acts:
+// - privacy mode, block input: server::Connection::permission() and the connection-manager
+//   permission switches (src/server/connection.rs)
+// - auto-record incoming sessions: src/server/video_service.rs
+// - hidden tray icon: src/tray.rs
+// - remote config modification: canBeBlocked() in flutter/lib/common.dart
+pub const FORBIDDEN_PERMISSIONS: [&str; 2] = [
+    keys::OPTION_ENABLE_PRIVACY_MODE,
+    keys::OPTION_ENABLE_BLOCK_INPUT,
+];
+pub const AUTO_RECORD_INCOMING_ALLOWED: bool = false;
+pub const HIDE_TRAY_ALLOWED: bool = false;
+
+pub fn is_forbidden_permission(enable_prefix_option: &str) -> bool {
+    FORBIDDEN_PERMISSIONS.contains(&enable_prefix_option)
+}
+
 // Public key of the self-hosted hbbs (id_ed25519.pub), injected at build time:
 // DPRO_RS_KEY=<key> cargo build ...
 const RS_KEY: Option<&str> = option_env!("DPRO_RS_KEY");
@@ -58,8 +81,8 @@ pub fn apply() {
         .insert(keys::OPTION_ENABLE_CHECK_UPDATE.to_owned(), "N".to_owned());
     let mut overwrite = config::OVERWRITE_SETTINGS.write().unwrap();
     overwrite.insert(keys::OPTION_ALLOW_AUTO_UPDATE.to_owned(), "N".to_owned());
-    // Pilot policy (d_Remote PROJECT_PLAN 3.1 / CONSENT_LAYER_SPEC 8): the person at the
-    // controlled machine must always see the session and keep control of it.
+    // Pilot policy (see FORBIDDEN_PERMISSIONS above): lock the options too, so the settings
+    // page shows them as fixed and cannot save them.
     for key in [
         keys::OPTION_ENABLE_PRIVACY_MODE,
         keys::OPTION_ENABLE_BLOCK_INPUT,
@@ -73,4 +96,41 @@ pub fn apply() {
         .write()
         .unwrap()
         .insert(keys::OPTION_HIDE_TRAY.to_owned(), "N".to_owned());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn privacy_mode_and_block_input_are_forbidden() {
+        assert!(is_forbidden_permission(keys::OPTION_ENABLE_PRIVACY_MODE));
+        assert!(is_forbidden_permission(keys::OPTION_ENABLE_BLOCK_INPUT));
+        assert!(!is_forbidden_permission(keys::OPTION_ENABLE_KEYBOARD));
+        assert!(!AUTO_RECORD_INCOMING_ALLOWED);
+        assert!(!HIDE_TRAY_ALLOWED);
+    }
+
+    #[test]
+    fn apply_locks_the_forbidden_options() {
+        apply();
+        let overwrite = config::OVERWRITE_SETTINGS.read().unwrap();
+        for key in [
+            keys::OPTION_ENABLE_PRIVACY_MODE,
+            keys::OPTION_ENABLE_BLOCK_INPUT,
+            keys::OPTION_ALLOW_REMOTE_CONFIG_MODIFICATION,
+            keys::OPTION_ALLOW_AUTO_RECORD_INCOMING,
+        ] {
+            assert_eq!(overwrite.get(key).map(String::as_str), Some("N"), "{key}");
+        }
+        drop(overwrite);
+        assert_eq!(
+            config::BUILTIN_SETTINGS
+                .read()
+                .unwrap()
+                .get(keys::OPTION_HIDE_TRAY)
+                .map(String::as_str),
+            Some("N")
+        );
+    }
 }

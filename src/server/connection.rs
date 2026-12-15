@@ -918,9 +918,17 @@ impl Connection<'_> {
                                 conn.recording = enabled;
                                 conn.send_permission(Permission::Recording, enabled).await;
                             } else if &name == "block_input" {
+                                let enabled = enabled
+                                    && !crate::dpro_brand::is_forbidden_permission(
+                                        keys::OPTION_ENABLE_BLOCK_INPUT,
+                                    );
                                 conn.block_input = enabled;
                                 conn.send_permission(Permission::BlockInput, enabled).await;
                             } else if &name == "privacy_mode" {
+                                let enabled = enabled
+                                    && !crate::dpro_brand::is_forbidden_permission(
+                                        keys::OPTION_ENABLE_PRIVACY_MODE,
+                                    );
                                 #[cfg(windows)]
                                 if !enabled {
                                     conn.privacy_preparation = None;
@@ -2823,6 +2831,9 @@ impl Connection<'_> {
 
     #[inline]
     pub fn is_permission_enabled_locally(enable_prefix_option: &str) -> bool {
+        if crate::dpro_brand::is_forbidden_permission(enable_prefix_option) {
+            return false;
+        }
         #[cfg(feature = "flutter")]
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
         {
@@ -2844,6 +2855,10 @@ impl Connection<'_> {
         control_permissions: &Option<ControlPermissions>,
     ) -> bool {
         use hbb_common::rendezvous_proto::control_permissions::Permission;
+        // dPRO pilot policy: refused before a server's control permissions or access-mode.
+        if crate::dpro_brand::is_forbidden_permission(enable_prefix_option) {
+            return false;
+        }
         if let Some(control_permissions) = control_permissions {
             let permission = match enable_prefix_option {
                 keys::OPTION_ENABLE_KEYBOARD => Some(Permission::keyboard),
