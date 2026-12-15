@@ -118,4 +118,4 @@ never upstream `master`.
 
 | dPRO version | Upstream base | dPRO commit | Date |
 |---|---|---|---|
-| 0.1.0 (+73) | RustDesk 1.5.4 (`244a2dc`) | `fc2a7f96` (build #9 run `48074260824` - APKs signed with the dPRO release key; UI texts say "dPRO Remote" `8c11cd3a`; exe packed as `dPRO-Remote.exe` `aa1f6b42`, installer metadata `98efb144`, version bump `009ea887`) | 2026-12-08 |
+| 0.1.0 (+73) | RustDesk 1.5.4 (`244a2dc`) | `46b14949` (build #12 run `49463192350` - CI only: actions on Node 24, Windows job fixed for the runner image without unzip; APKs signed with the dPRO release key `fc2a7f96`; UI texts say "dPRO Remote" `8c11cd3a`; exe packed as `dPRO-Remote.exe` `aa1f6b42`, installer metadata `98efb144`, version bump `009ea887`) | 2026-12-15 |
