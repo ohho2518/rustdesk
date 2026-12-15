@@ -136,6 +136,14 @@ const String kOptionHideElevateButtonInAcceptWindow =
 // dPRO pilot policy (src/dpro_brand.rs): a remote session may never change the settings
 // of the controlled machine, whatever access-mode or a server's control permissions say.
 const bool kDproLockRemoteConfigModification = true;
+// dPRO brand links shown in About / install pages (instead of rustdesk.com).
+const String kDproWebsiteUrl = 'https://dproiinotech.com';
+const String kDproWebsiteLabel = 'dproiinotech.com';
+const String kDproPrivacyUrl = 'https://dproiinotech.com/privacy';
+const String kDproCopyrightOwner = 'dPRO ai Innotech';
+// AGPL-3.0: keep the upstream copyright notice visible in About.
+const String kDproUpstreamNotice =
+    'Based on RustDesk, Copyright © Purslane Tech Pte. Ltd. (AGPL-3.0)';
 const String kOptionAllowRemoteConfigModification =
     "allow-remote-config-modification";
 const String kOptionVerificationMethod = "verification-method";
