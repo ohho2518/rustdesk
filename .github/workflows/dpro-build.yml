@@ -361,6 +361,35 @@ jobs:
           cargo install cargo-ndk --version ${{ env.CARGO_NDK_VERSION }} --locked
           ./flutter/${{ matrix.job.ndk-script }}
 
+      # Maven Central (repo.maven.apache.org) rate-limits GitHub runners with HTTP 429 now and
+      # then (builds #11 and #15 failed on it). Gradle does not fall back to another repository
+      # after a 429, so point every Maven Central repository - including those of Flutter's own
+      # Gradle plugin build - at Google's official mirror of Maven Central.
+      - name: Use Maven Central mirror for Gradle
+        shell: bash
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/dpro-maven-mirror.gradle <<'EOF'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          def useMirror = { repos ->
+            repos.withType(MavenArtifactRepository).configureEach { r ->
+              def u = r.url.toString()
+              if (u.startsWith('https://repo.maven.apache.org/maven2') || u.startsWith('https://repo1.maven.org/maven2')) {
+                r.url = mirror
+                println "dPRO: ${r.name} -> ${mirror}"
+              }
+            }
+          }
+          beforeSettings { s ->
+            useMirror(s.pluginManagement.repositories)
+            useMirror(s.dependencyResolutionManagement.repositories)
+          }
+          allprojects {
+            useMirror(buildscript.repositories)
+            useMirror(repositories)
+          }
+          EOF
+
       - name: Build APK
         shell: bash
         env:
