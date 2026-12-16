@@ -4,6 +4,10 @@
 #
 # Secrets (Settings -> Secrets and variables -> Actions), all optional:
 #   DPRO_RS_KEY                 public key of the self-hosted hbbs (id_ed25519.pub)
+#   DPRO_PRESET_PASSWORD, DPRO_PRESET_SALT
+#                               company default permanent password as a salted sha256 hash
+#                               (never the password itself) - set with tools/set_preset_password.py
+#                               in the d_Remote repo; without them there is no default password
 #   ANDROID_SIGNING_KEY, ANDROID_ALIAS, ANDROID_KEY_STORE_PASSWORD, ANDROID_KEY_PASSWORD
 #                               release keystore (set 2026-12-08); without it the APKs carry
 #                               the debug signature and must not go to customers
@@ -36,6 +40,8 @@ env:
   VERSION: "0.1.0"
   NDK_VERSION: "r28c"
   DPRO_RS_KEY: "${{ secrets.DPRO_RS_KEY }}"
+  DPRO_PRESET_PASSWORD: "${{ secrets.DPRO_PRESET_PASSWORD }}"
+  DPRO_PRESET_SALT: "${{ secrets.DPRO_PRESET_SALT }}"
   ANDROID_SIGNING_KEY: "${{ secrets.ANDROID_SIGNING_KEY }}"
 
 jobs:

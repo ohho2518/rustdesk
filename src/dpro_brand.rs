@@ -60,6 +60,20 @@ const RS_KEY: Option<&str> = option_env!("DPRO_RS_KEY");
 // UI language for a fresh install (lang.rs code; "th" = Thai).
 pub const DEFAULT_LANGUAGE: &str = "th";
 
+// Company default permanent password, baked into the build (user decision 2026-12-16).
+// Only the salted hash goes into the binary, never the password: set the GitHub secrets
+// DPRO_PRESET_PASSWORD (= "00" + base64(sha256(password + salt))) and DPRO_PRESET_SALT with
+// tools/set_preset_password.py. Upstream treats it as a preset ("hard") password: it works
+// until someone sets a permanent password on the machine, which then replaces it.
+const PRESET_PASSWORD: Option<&str> = option_env!("DPRO_PRESET_PASSWORD");
+const PRESET_SALT: Option<&str> = option_env!("DPRO_PRESET_SALT");
+
+fn preset_password() -> Option<(&'static str, &'static str)> {
+    let storage = PRESET_PASSWORD.filter(|v| !v.is_empty())?;
+    let salt = PRESET_SALT.filter(|v| !v.is_empty())?;
+    Some((storage, salt))
+}
+
 pub fn apply() {
     *config::APP_NAME.write().unwrap() = APP_NAME.to_owned();
 
@@ -105,6 +119,11 @@ pub fn apply() {
         .write()
         .unwrap()
         .insert(keys::OPTION_HIDE_TRAY.to_owned(), "N".to_owned());
+    if let Some((storage, salt)) = preset_password() {
+        let mut hard = config::HARD_SETTINGS.write().unwrap();
+        hard.insert("password".to_owned(), storage.to_owned());
+        hard.insert("salt".to_owned(), salt.to_owned());
+    }
 }
 
 #[cfg(test)]
@@ -141,6 +160,20 @@ mod tests {
                 .map(String::as_str),
             Some("N")
         );
+    }
+
+    #[test]
+    fn preset_password_is_a_hash_not_a_password() {
+        // Without the secrets the build has no preset password at all.
+        if let Some((storage, salt)) = preset_password() {
+            assert!(storage.starts_with("00"), "storage must be 00 + base64(sha256)");
+            assert_eq!(storage.len(), 2 + 44, "sha256 in base64 is 44 characters");
+            assert!(!salt.is_empty());
+            apply();
+            let hard = config::HARD_SETTINGS.read().unwrap();
+            assert_eq!(hard.get("password").map(String::as_str), Some(storage));
+            assert_eq!(hard.get("salt").map(String::as_str), Some(salt));
+        }
     }
 
     #[test]
