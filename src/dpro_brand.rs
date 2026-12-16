@@ -57,6 +57,9 @@ pub fn is_forbidden_permission(enable_prefix_option: &str) -> bool {
 // DPRO_RS_KEY=<key> cargo build ...
 const RS_KEY: Option<&str> = option_env!("DPRO_RS_KEY");
 
+// UI language for a fresh install (lang.rs code; "th" = Thai).
+pub const DEFAULT_LANGUAGE: &str = "th";
+
 pub fn apply() {
     *config::APP_NAME.write().unwrap() = APP_NAME.to_owned();
 
@@ -79,6 +82,12 @@ pub fn apply() {
         .write()
         .unwrap()
         .insert(keys::OPTION_ENABLE_CHECK_UPDATE.to_owned(), "N".to_owned());
+    // Thai UI out of the box, whatever the Windows/Android language. A default only: the user
+    // can still pick another language (or "Default" = follow the system) in Settings.
+    config::DEFAULT_LOCAL_SETTINGS
+        .write()
+        .unwrap()
+        .insert(keys::OPTION_LANGUAGE.to_owned(), DEFAULT_LANGUAGE.to_owned());
     let mut overwrite = config::OVERWRITE_SETTINGS.write().unwrap();
     overwrite.insert(keys::OPTION_ALLOW_AUTO_UPDATE.to_owned(), "N".to_owned());
     // Pilot policy (see FORBIDDEN_PERMISSIONS above): lock the options too, so the settings
@@ -131,6 +140,19 @@ mod tests {
                 .get(keys::OPTION_HIDE_TRAY)
                 .map(String::as_str),
             Some("N")
+        );
+    }
+
+    #[test]
+    fn default_language_is_thai() {
+        apply();
+        assert_eq!(
+            config::DEFAULT_LOCAL_SETTINGS
+                .read()
+                .unwrap()
+                .get(keys::OPTION_LANGUAGE)
+                .map(String::as_str),
+            Some("th")
         );
     }
 }
